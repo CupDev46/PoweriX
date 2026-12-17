@@ -1,0 +1,6 @@
+{
+  "name": "POWERIX",
+  "description": "Global electronic and electrical components discovery platform across industrial automation, switchgear, power supplies, sensors, and semiconductors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

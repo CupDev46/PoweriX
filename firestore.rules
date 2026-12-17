@@ -1,0 +1,320 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'yanis3mk14@gmail.com'
+      );
+    }
+
+    function isValidCompany(data) {
+      return data.keys().hasAll([
+        'id', 'name', 'slug', 'officialWebsite', 'description',
+        'industry', 'status', 'recordOrigin', 'visibility', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'name', 'slug', 'officialWebsite', 'officialLogoUrl', 'brandColor',
+        'description', 'industry', 'headquarters', 'status', 'recordOrigin',
+        'visibility', 'createdAt', 'updatedAt'
+      ])
+      && data.id is string && isValidId(data.id)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+      && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9\\-]+$')
+      && data.officialWebsite is string && data.officialWebsite.size() >= 1 && data.officialWebsite.size() <= 300
+      && (!('officialLogoUrl' in data) || (data.officialLogoUrl is string && data.officialLogoUrl.size() <= 400))
+      && (!('brandColor' in data) || (data.brandColor is string && data.brandColor.size() <= 20))
+      && data.description is string && data.description.size() >= 1 && data.description.size() <= 1000
+      && data.industry is string && data.industry.size() >= 1 && data.industry.size() <= 120
+      && (!('headquarters' in data) || (data.headquarters is string && data.headquarters.size() <= 120))
+      && data.status in ['active', 'draft', 'archived']
+      && data.recordOrigin in ['verified', 'starter', 'admin', 'demo']
+      && data.visibility in ['public', 'private']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name', 'slug', 'visibility', 'createdAt'])
+      && data.keys().hasOnly(['id', 'name', 'slug', 'parentId', 'description', 'visibility', 'createdAt'])
+      && data.id is string && isValidId(data.id)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+      && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 100 && data.slug.matches('^[a-z0-9\\-]+$')
+      && (!('parentId' in data) || (data.parentId is string && data.parentId.size() <= 128))
+      && (!('description' in data) || (data.description is string && data.description.size() <= 500))
+      && data.visibility in ['public', 'private']
+      && data.createdAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+        'id', 'companyId', 'companyName', 'companySlug', 'name', 'slug',
+        'modelNumber', 'partNumber', 'categoryId', 'categoryName', 'categorySlug',
+        'description', 'officialProductUrl', 'status', 'recordOrigin', 'visibility',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'companyId', 'companyName', 'companySlug', 'name', 'slug',
+        'modelNumber', 'partNumber', 'categoryId', 'categoryName', 'categorySlug',
+        'description', 'imageUrl', 'officialProductUrl', 'datasheetUrl',
+        'specifications', 'status', 'recordOrigin', 'visibility', 'sourceUrl',
+        'lastVerifiedAt', 'createdAt', 'updatedAt'
+      ])
+      && data.id is string && isValidId(data.id)
+      && data.companyId is string && data.companyId.size() >= 1 && data.companyId.size() <= 128
+      && data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 120
+      && data.companySlug is string && data.companySlug.size() >= 1 && data.companySlug.size() <= 120
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 180
+      && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 180 && data.slug.matches('^[a-z0-9\\-]+$')
+      && data.modelNumber is string && data.modelNumber.size() >= 1 && data.modelNumber.size() <= 100
+      && data.partNumber is string && data.partNumber.size() >= 1 && data.partNumber.size() <= 100
+      && data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 128
+      && data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 100
+      && data.categorySlug is string && data.categorySlug.size() >= 1 && data.categorySlug.size() <= 100
+      && data.description is string && data.description.size() >= 1 && data.description.size() <= 2500
+      && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500))
+      && data.officialProductUrl is string && data.officialProductUrl.size() >= 1 && data.officialProductUrl.size() <= 500
+      && (!('datasheetUrl' in data) || (data.datasheetUrl is string && data.datasheetUrl.size() <= 500))
+      && (!('specifications' in data) || (data.specifications is map && data.specifications.keys().size() <= 30))
+      && data.status in ['active', 'discontinued', 'draft', 'archived']
+      && data.recordOrigin in ['verified', 'starter', 'admin', 'demo']
+      && data.visibility in ['public', 'private']
+      && (!('sourceUrl' in data) || (data.sourceUrl is string && data.sourceUrl.size() <= 500))
+      && (!('lastVerifiedAt' in data) || data.lastVerifiedAt is timestamp)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidProductDocument(data) {
+      return data.keys().hasAll([
+        'id', 'productId', 'documentName', 'documentUrl', 'documentType', 'visibility', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'productId', 'documentName', 'documentUrl', 'documentType', 'sourceUrl', 'visibility', 'createdAt'
+      ])
+      && data.id is string && isValidId(data.id)
+      && data.productId is string && data.productId.size() >= 1 && data.productId.size() <= 128
+      && data.documentName is string && data.documentName.size() >= 1 && data.documentName.size() <= 200
+      && data.documentUrl is string && data.documentUrl.size() >= 1 && data.documentUrl.size() <= 500
+      && data.documentType in ['datasheet', 'catalog', 'manual', 'certificate']
+      && (!('sourceUrl' in data) || (data.sourceUrl is string && data.sourceUrl.size() <= 500))
+      && data.visibility in ['public', 'private']
+      && data.createdAt is timestamp;
+    }
+
+    function isValidOfficialSource(data) {
+      return data.keys().hasAll([
+        'id', 'companyId', 'companyName', 'sourceType', 'sourceUrl',
+        'integrationStatus', 'syncFrequency', 'visibility', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'companyId', 'companyName', 'sourceType', 'sourceUrl',
+        'integrationStatus', 'lastSyncAt', 'syncFrequency', 'notes', 'visibility', 'updatedAt'
+      ])
+      && data.id is string && isValidId(data.id)
+      && data.companyId is string && data.companyId.size() >= 1 && data.companyId.size() <= 128
+      && data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 120
+      && data.sourceType in ['official_api', 'csv_feed', 'xml_feed', 'official_catalog', 'manual']
+      && data.sourceUrl is string && data.sourceUrl.size() >= 1 && data.sourceUrl.size() <= 500
+      && data.integrationStatus in ['active', 'requires_credentials', 'manual_only', 'error']
+      && (!('lastSyncAt' in data) || (data.lastSyncAt is string && data.lastSyncAt.size() <= 64))
+      && data.syncFrequency in ['daily', 'weekly', 'manual']
+      && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+      && data.visibility in ['public', 'private']
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSyncLog(data) {
+      return data.keys().hasAll([
+        'id', 'sourceId', 'companyName', 'status', 'recordsChecked',
+        'recordsUpdated', 'message', 'executedBy', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'sourceId', 'companyName', 'status', 'recordsChecked',
+        'recordsUpdated', 'message', 'executedBy', 'createdAt'
+      ])
+      && data.id is string && isValidId(data.id)
+      && data.sourceId is string && data.sourceId.size() >= 1 && data.sourceId.size() <= 128
+      && data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 120
+      && data.status in ['success', 'failed', 'skipped', 'attention_required']
+      && data.recordsChecked is number
+      && data.recordsUpdated is number
+      && data.message is string && data.message.size() >= 1 && data.message.size() <= 600
+      && data.executedBy is string && data.executedBy.size() >= 1 && data.executedBy.size() <= 128
+      && data.createdAt is timestamp;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'preferredLanguage', 'createdAt', 'updatedAt'])
+      && data.keys().hasOnly(['uid', 'email', 'displayName', 'preferredLanguage', 'createdAt', 'updatedAt'])
+      && data.uid is string && data.uid == request.auth.uid
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+      && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+      && data.preferredLanguage in ['en', 'ar', 'fr']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt'])
+      && data.keys().hasOnly(['uid', 'email', 'role', 'createdAt'])
+      && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+      && data.role == 'admin'
+      && data.createdAt is timestamp;
+    }
+
+    function isValidFavorite(data) {
+      return data.keys().hasAll([
+        'userId', 'productId', 'productSlug', 'productName', 'modelNumber', 'companyName', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'userId', 'productId', 'productSlug', 'productName', 'modelNumber', 'companyName', 'createdAt'
+      ])
+      && data.userId is string && data.userId == request.auth.uid
+      && data.productId is string && data.productId.size() >= 1 && data.productId.size() <= 128
+      && data.productSlug is string && data.productSlug.size() >= 1 && data.productSlug.size() <= 180
+      && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 180
+      && data.modelNumber is string && data.modelNumber.size() >= 1 && data.modelNumber.size() <= 100
+      && data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 120
+      && data.createdAt is timestamp;
+    }
+
+    function isValidSearchHistory(data) {
+      return data.keys().hasAll(['userId', 'query', 'resultCount', 'createdAt'])
+      && data.keys().hasOnly(['userId', 'query', 'resultCount', 'createdAt'])
+      && data.userId is string && data.userId == request.auth.uid
+      && data.query is string && data.query.size() >= 1 && data.query.size() <= 200
+      && data.resultCount is number
+      && data.createdAt is timestamp;
+    }
+
+    match /companies/{companyId} {
+      allow get: if isValidId(companyId) && (existing().visibility == 'public' || isAdmin());
+      allow list: if resource.data.visibility == 'public' || isAdmin();
+      allow create: if isValidId(companyId) && isAdmin() && isValidCompany(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(companyId) && isAdmin() && isValidCompany(incoming())
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(companyId) && isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId) && (existing().visibility == 'public' || isAdmin());
+      allow list: if resource.data.visibility == 'public' || isAdmin();
+      allow create: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming())
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().visibility == 'public' || isAdmin());
+      allow list: if resource.data.visibility == 'public' || isAdmin();
+      allow create: if isValidId(productId) && isAdmin() && isValidProduct(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(productId) && isAdmin() && isValidProduct(incoming())
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    match /product_documents/{docId} {
+      allow get: if isValidId(docId) && (existing().visibility == 'public' || isAdmin());
+      allow list: if resource.data.visibility == 'public' || isAdmin();
+      allow create: if isValidId(docId) && isAdmin() && isValidProductDocument(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(docId) && isAdmin() && isValidProductDocument(incoming())
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    match /official_sources/{sourceId} {
+      allow get: if isValidId(sourceId) && (existing().visibility == 'public' || isAdmin());
+      allow list: if resource.data.visibility == 'public' || isAdmin();
+      allow create: if isValidId(sourceId) && isAdmin() && isValidOfficialSource(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(sourceId) && isAdmin() && isValidOfficialSource(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(sourceId) && isAdmin();
+    }
+
+    match /sync_logs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin() && isValidSyncLog(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isVerifiedUser() && isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerifiedUser() && isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'updatedAt'])
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId) && isAdmin() && isValidAdmin(incoming())
+        && incoming().createdAt == request.time;
+      allow delete: if isValidId(adminId) && isAdmin();
+      allow update: if false;
+    }
+
+    match /favorites/{favoriteId} {
+      allow get: if isValidId(favoriteId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(favoriteId) && isVerifiedUser() && isValidFavorite(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(favoriteId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /search_history/{historyId} {
+      allow get: if isValidId(historyId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(historyId) && isVerifiedUser() && isValidSearchHistory(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(historyId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "entities": {
+    "Company": {
+      "title": "Company",
+      "description": "Indexed electrical and electronic component manufacturer.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "officialWebsite": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "officialLogoUrl": { "type": "string", "maxLength": 400 },
+        "brandColor": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "industry": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "headquarters": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["active", "draft", "archived"] },
+        "recordOrigin": { "type": "string", "enum": ["verified", "starter", "admin", "demo"] },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "officialWebsite", "description", "industry", "status", "recordOrigin", "visibility", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Industrial component taxonomy category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "parentId": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "maxLength": 500 },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "visibility", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Indexed electrical or electronic component record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "companySlug": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 180, "pattern": "^[a-z0-9\\-]+$" },
+        "modelNumber": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "partNumber": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "categorySlug": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "officialProductUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "datasheetUrl": { "type": "string", "maxLength": 500 },
+        "specifications": { "type": "object" },
+        "status": { "type": "string", "enum": ["active", "discontinued", "draft", "archived"] },
+        "recordOrigin": { "type": "string", "enum": ["verified", "starter", "admin", "demo"] },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "sourceUrl": { "type": "string", "maxLength": 500 },
+        "lastVerifiedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "companyId", "companyName", "companySlug", "name", "slug", "modelNumber", "partNumber", "categoryId", "categoryName", "categorySlug", "description", "officialProductUrl", "status", "recordOrigin", "visibility", "createdAt", "updatedAt"]
+    },
+    "ProductDocument": {
+      "title": "ProductDocument",
+      "description": "Official datasheet, catalog, or technical certificate linked to a product.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "documentName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "documentUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "documentType": { "type": "string", "enum": ["datasheet", "catalog", "manual", "certificate"] },
+        "sourceUrl": { "type": "string", "maxLength": 500 },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "documentName", "documentUrl", "documentType", "visibility", "createdAt"]
+    },
+    "OfficialSource": {
+      "title": "OfficialSource",
+      "description": "Manufacturer catalog sync endpoint and integration status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "sourceType": { "type": "string", "enum": ["official_api", "csv_feed", "xml_feed", "official_catalog", "manual"] },
+        "sourceUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "integrationStatus": { "type": "string", "enum": ["active", "requires_credentials", "manual_only", "error"] },
+        "lastSyncAt": { "type": "string", "maxLength": 64 },
+        "syncFrequency": { "type": "string", "enum": ["daily", "weekly", "manual"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "companyId", "companyName", "sourceType", "sourceUrl", "integrationStatus", "syncFrequency", "visibility", "updatedAt"]
+    },
+    "SyncLog": {
+      "title": "SyncLog",
+      "description": "Audit log of real catalog synchronization and URL validation checks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sourceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["success", "failed", "skipped", "attention_required"] },
+        "recordsChecked": { "type": "number" },
+        "recordsUpdated": { "type": "number" },
+        "message": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "executedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sourceId", "companyName", "status", "recordsChecked", "recordsUpdated", "message", "executedBy", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Authenticated user account preferences and PII isolated from public reads.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ar", "fr"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Platform administrator registry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Favorite": {
+      "title": "Favorite",
+      "description": "User-saved product bookmark.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productSlug": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "modelNumber": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productId", "productSlug", "productName", "modelNumber", "companyName", "createdAt"]
+    },
+    "SearchHistory": {
+      "title": "SearchHistory",
+      "description": "User search query history entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "query": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "resultCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "query", "resultCount", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/Company" },
+      "description": "Manufacturers directory records."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Component categories taxonomy."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Indexed electronic and electrical products."
+    },
+    "/product_documents/{docId}": {
+      "schema": { "$ref": "#/entities/ProductDocument" },
+      "description": "Official datasheets and documentation links."
+    },
+    "/official_sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/OfficialSource" },
+      "description": "Official manufacturer data sources and synchronization metadata."
+    },
+    "/sync_logs/{logId}": {
+      "schema": { "$ref": "#/entities/SyncLog" },
+      "description": "Admin-only synchronization execution logs."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user profile and preferences."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Admin role assignment documents."
+    },
+    "/favorites/{favoriteId}": {
+      "schema": { "$ref": "#/entities/Favorite" },
+      "description": "User-saved favorite components."
+    },
+    "/search_history/{historyId}": {
+      "schema": { "$ref": "#/entities/SearchHistory" },
+      "description": "User search history entries."
+    }
+  }
+}
